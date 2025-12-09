@@ -22,3 +22,5 @@ end
 
 group :development do
 end
+
+gem "sidekiq-cron", "~> 1.12"
