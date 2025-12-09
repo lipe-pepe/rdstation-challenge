@@ -2,6 +2,12 @@ class CartsController < ApplicationController
   before_action :set_session_cart
 
   # --------------------------------------------------------------------------------------
+
+  def show
+    render json: cart_response(@cart)
+  end
+
+  # --------------------------------------------------------------------------------------
   
   def add_product
     product = Product.find(params[:product_id])

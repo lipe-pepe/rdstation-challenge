@@ -7,5 +7,7 @@ Rails.application.routes.draw do
 
   root "rails/health#show"
 
-  post "/cart", to: "carts#add_product"
+  resource :cart, only: [:show] do
+    post :add_product
+  end
 end
