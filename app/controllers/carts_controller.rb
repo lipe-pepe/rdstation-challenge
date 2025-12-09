@@ -12,7 +12,10 @@ class CartsController < ApplicationController
   def create
     set_session_cart
 
-    product = find_product(params[:product_id])
+    product = Product.find_by(id: params[:product_id])
+    unless product
+      return render json: { error: "Product not found" }, status: :bad_request
+    end
     quantity = params[:quantity]
 
     existing_item = @cart.cart_items.find_by(product_id: product.id)
@@ -33,7 +36,10 @@ class CartsController < ApplicationController
   # --------------------------------------------------------------------------------------
   
   def add_item
-    product = find_product(params[:product_id])
+    product = Product.find_by(id: params[:product_id])
+    unless product
+      return render json: { error: "Product not found" }, status: :bad_request
+    end
     quantity = params[:quantity].to_i
 
     cart_item = @cart.cart_items.find_by(product_id: product.id)
@@ -82,17 +88,6 @@ class CartsController < ApplicationController
   def load_cart
     @cart = Cart.find_by(id: session[:cart_id])
     return render json: { error: "No cart found" }, status: :not_found unless @cart
-  end
-
-  # --------------------------------------------------------------------------------------
-
-  def find_product(product_id)
-    product = Product.find_by(id: product_id)
-    unless product
-      render json: { error: "Product not found" }, status: :not_found
-      return nil
-    end
-    product
   end
 
   # --------------------------------------------------------------------------------------
