@@ -7,7 +7,8 @@ Rails.application.routes.draw do
 
   root "rails/health#show"
 
-  resource :cart, only: [:show] do
-    post :add_product
-  end
+  resource :cart, only: [:show]                               # GET /cart
+
+  post "/cart/add_item", to: "carts#add_item"                 # POST /cart/add_item
+  delete "/cart/:product_id", to: "carts#remove_product"      # DELETE /cart/:product_id
 end

@@ -9,7 +9,7 @@ class CartsController < ApplicationController
 
   # --------------------------------------------------------------------------------------
   
-  def add_product
+  def add_item
     product = Product.find(params[:product_id])
     quantity = params[:quantity].to_i
 
@@ -24,6 +24,21 @@ class CartsController < ApplicationController
     end
 
     render json: cart_response(@cart)
+  end
+
+  # --------------------------------------------------------------------------------------
+
+  def remove_product
+    cart_item = @cart.cart_items.find_by(product_id: params[:product_id])
+
+    unless cart_item
+      return render json: { error: "Product not found in cart" }, status: :not_found
+    end
+
+    cart_item.destroy
+
+    render json: cart_response(@cart)
+
   end
 
   # --------------------------------------------------------------------------------------
