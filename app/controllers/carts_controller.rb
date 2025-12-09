@@ -1,5 +1,5 @@
 class CartsController < ApplicationController
-  before_action :set_session_cart
+  before_action :load_cart, except: [:create]
 
   # --------------------------------------------------------------------------------------
 
@@ -8,9 +8,32 @@ class CartsController < ApplicationController
   end
 
   # --------------------------------------------------------------------------------------
+
+  def create
+    set_session_cart
+
+    product = find_product(params[:product_id])
+    quantity = params[:quantity]
+
+    existing_item = @cart.cart_items.find_by(product_id: product.id)
+
+    if existing_item
+      return render json: { error: "Product already in cart" }, status: :unprocessable_entity
+    end
+
+    @cart.cart_items.create!(
+      product: product,
+      quantity: quantity,
+    )
+
+    @cart.set_total_price
+    render json: cart_response(@cart), status: :created
+  end
+
+  # --------------------------------------------------------------------------------------
   
   def add_item
-    product = Product.find(params[:product_id])
+    product = find_product(params[:product_id])
     quantity = params[:quantity].to_i
 
     cart_item = @cart.cart_items.find_by(product_id: product.id)
@@ -56,8 +79,25 @@ class CartsController < ApplicationController
     end
   end
 
+  def load_cart
+    @cart = Cart.find_by(id: session[:cart_id])
+    return render json: { error: "No cart found" }, status: :not_found unless @cart
+  end
+
   # --------------------------------------------------------------------------------------
 
+  def find_product(product_id)
+    product = Product.find_by(id: product_id)
+    unless product
+      render json: { error: "Product not found" }, status: :not_found
+      return nil
+    end
+    product
+  end
+
+  # --------------------------------------------------------------------------------------
+
+  # Formats the cart for the endpoint responses
   def cart_response(cart)
     {
       id: cart.id,
