@@ -15,7 +15,7 @@
     end
 
     def mark_as_abandoned
-      self.status = "abandoned"
+      update!(status: "abandoned")
     end
 
     def remove_if_abandoned
