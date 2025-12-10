@@ -1,5 +1,6 @@
 class CartsController < ApplicationController
   before_action :set_session_cart
+  after_action :touch_last_interaction, only: [:create, :add_item, :remove_product]
 
   # GET /carts
   def show
@@ -101,5 +102,9 @@ class CartsController < ApplicationController
         end,
         total_price: cart.total_price.to_f
       }
+    end
+
+    def touch_last_interaction
+      @cart&.update_column(:last_interaction_at, Time.current)
     end
 end
