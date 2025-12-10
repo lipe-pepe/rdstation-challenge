@@ -1,6 +1,8 @@
 require 'sidekiq'
 require 'sidekiq/cron/job'
 
+return if Rails.env.test?
+
 Sidekiq::Cron::Job.create(
   name: 'Mark abandoned carts every 30 minutes',
   cron: '*/30 * * * *', # each 30 minutes

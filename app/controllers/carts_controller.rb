@@ -1,14 +1,12 @@
 class CartsController < ApplicationController
-  before_action :load_cart, except: [:create]
+  before_action :set_session_cart
 
-  # --------------------------------------------------------------------------------------
-
+  # GET /carts
   def show
     render json: cart_response(@cart)
   end
 
-  # --------------------------------------------------------------------------------------
-
+  # POST /cart
   def create
     set_session_cart
 
@@ -32,10 +30,11 @@ class CartsController < ApplicationController
     @cart.set_total_price
     render json: cart_response(@cart), status: :created
   end
-
-  # --------------------------------------------------------------------------------------
   
+  # POST /cart/add_item
   def add_item
+    set_session_cart
+
     product = Product.find_by(id: params[:product_id])
     unless product
       return render json: { error: "Product not found" }, status: :bad_request
@@ -55,8 +54,7 @@ class CartsController < ApplicationController
     render json: cart_response(@cart)
   end
 
-  # --------------------------------------------------------------------------------------
-
+  # DELETE /cart/1
   def remove_product
     cart_item = @cart.cart_items.find_by(product_id: params[:product_id])
 
@@ -67,45 +65,41 @@ class CartsController < ApplicationController
     cart_item.destroy
 
     render json: cart_response(@cart)
-
   end
 
-  # --------------------------------------------------------------------------------------
+  private
+    def set_session_cart
+      # If there is a session cart, gets it
+      if session[:cart_id]
+        @cart = Cart.find_by(id: session[:cart_id])
+      end
 
-  def set_session_cart
-    # If there is a session cart, gets it
-    if session[:cart_id]
+      # If there's not a session cart, creates it
+      unless @cart
+        @cart = Cart.create!
+        session[:cart_id] = @cart.id
+      end
+    end
+
+    def load_cart
       @cart = Cart.find_by(id: session[:cart_id])
+      return render json: { error: "No cart found" }, status: :not_found unless @cart
     end
 
-    # If there's not a session cart, creates it
-    unless @cart
-      @cart = Cart.create!
-      session[:cart_id] = @cart.id
+    # Formats the cart for the endpoint responses
+    def cart_response(cart)
+      {
+        id: cart.id,
+        products: cart.cart_items.includes(:product).map do |item|
+          {
+            id: item.product.id,
+            name: item.product.name,
+            quantity: item.quantity,
+            unit_price: item.product.price.to_f,
+            total_price: item.total_price.to_f
+          }
+        end,
+        total_price: cart.total_price.to_f
+      }
     end
-  end
-
-  def load_cart
-    @cart = Cart.find_by(id: session[:cart_id])
-    return render json: { error: "No cart found" }, status: :not_found unless @cart
-  end
-
-  # --------------------------------------------------------------------------------------
-
-  # Formats the cart for the endpoint responses
-  def cart_response(cart)
-    {
-      id: cart.id,
-      products: cart.cart_items.includes(:product).map do |item|
-        {
-          id: item.product.id,
-          name: item.product.name,
-          quantity: item.quantity,
-          unit_price: item.product.price.to_f,
-          total_price: item.total_price.to_f
-        }
-      end,
-      total_price: cart.total_price.to_f
-    }
-  end
 end
