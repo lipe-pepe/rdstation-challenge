@@ -15,7 +15,11 @@ RSpec.describe CartsController, type: :routing do
     end
 
     it 'routes to #remove_product via DELETE' do
-      expect(delete: '/cart/:product_id').to route_to('carts#remove_product')
+      expect(delete: "/cart/123").to route_to(
+        controller: "carts",
+        action: "remove_product",
+        product_id: "123"
+      )
     end
   end
 end 
