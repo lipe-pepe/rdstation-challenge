@@ -82,7 +82,7 @@ RSpec.describe "/carts", type: :request do
     end
   end
 
-  describe "DELETE /cart/:product_id" do
+  describe "DELETE /cart/1" do
     let(:product) { create(:product) }
 
     before do
@@ -96,6 +96,16 @@ RSpec.describe "/carts", type: :request do
         expect {
           delete "/cart/#{product.id}", as: :json
         }.to change(CartItem, :count).by(-1)
+      end
+
+      it "updates last_interaction_at after removing a product" do
+        cart = Cart.find(session[:cart_id])
+        old_timestamp = cart.last_interaction_at
+
+        delete "/cart/#{product.id}", as: :json
+
+        cart.reload
+        expect(cart.last_interaction_at).to be > old_timestamp
       end
     end
 
